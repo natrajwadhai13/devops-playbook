@@ -128,3 +128,37 @@ Here’s a complete and categorized list of **Git & GitHub commands** — essent
 ---
 
 
+## Git – Fix Dubious Ownership Issue
+
+**Issue:** `git pull` failed when running as a different user.
+
+```text
+fatal: detected dubious ownership in repository
+```
+
+**Reason:** Git repository was created by `root`, but accessed by the `natraj` user, or vice versa. Git checks repository ownership for security.
+
+**Solution:**
+
+Run the following command as the user who needs access:
+
+```bash
+git config --global --add safe.directory /home/natraj/ansible/Ansible
+```
+
+Then:
+
+```bash
+git pull
+```
+
+**Command explanation:**
+
+- `git config` – Configures Git settings.
+- `--global` – Applies the setting to the current user's Git configuration.
+- `--add safe.directory` – Marks the specified repository as trusted.
+- `/home/natraj/ansible/Ansible` – Repository path.
+
+**Result:** Git ownership warning resolved, and `git pull` works successfully.
+
+**Note:** `--global` applies only to the current user. Root and `natraj` have separate Git configurations.
