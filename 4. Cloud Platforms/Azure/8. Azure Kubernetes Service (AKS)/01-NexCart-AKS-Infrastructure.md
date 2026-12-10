@@ -1,22 +1,22 @@
 ---
-title: "6. Nexcart_Terrfrom.md"
+title: "01-NexCart-AKS-Infrastructure"
 parent: "• Azure AKS"
 grand_parent: "• Azure"
 grand_grand_parent: "4. Cloud Platforms"
 nav_order: 6
 has_children: true
 ---
-# **NexCart Project – Azure AKS Terrfrom infra Implementation**
+
+
+# **Part-01 NexCart Project – Azure AKS Terrfrom infra Implementation**
 
 - [Project URL](https://gitlab.com/natrajwadhai13/nexcart.git)
 
 **Infrastructure as Code (IaC) using Terraform | Azure AKS | ACR | Helm | GitLab CI/CD**
 
-Maine aapke old notes aur abhi tak ki troubleshooting ke according deployment process ko reorganize kiya hai. Isme fresh Azure account se deployment karne ka process aur existing resources ke errors resolve karne ka process separate rakha hai.
 
 Sabse important correction: **Agar hum Terraform Bootstrap code use kar rahe hain, toh Azure CLI se manually Resource Group, Storage Account aur Container create karne ki zarurat nahi hai.** Isi duplication ki wajah se aapko `resource already exists` error aaya tha.
 
-Ye notes aap apne GitLab repository mein `README.md` ya `Azure-AKS-Implementation.md` ke naam se rakh sakte hain.
 
 ## **1. Project architecture**
 

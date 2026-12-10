@@ -1,5 +1,5 @@
 ---
-title: "7. Nexcart_k8s-AKS_new"
+title: "02-NexCart-AKS-Deployment.md"
 parent: "• Azure AKS"
 grand_parent: "• Azure"
 grand_grand_parent: "4. Cloud Platforms"
@@ -7,7 +7,8 @@ nav_order: 7
 has_children: true
 ---
 
-# **NexCart Project – Azure AKS Application Deployment**
+
+# **Part-02 NexCart Project – Azure AKS Application Deployment**
 
 **Part 2 – Docker | ACR | Kubernetes | Helm | GitLab CI/CD**
 
@@ -38,6 +39,19 @@ GitLab Runner is not required for manual deployment. It is required when automat
 | Image Tag            | `v1.0.0`                   |
 | Deployment Tool      | Helm                       |
 
+
+## ** Implementation strategy**
+
+Hum deployment ko three stages mein divide karenge.
+
+| Stage   | Implementation                                    |
+| ------- | ------------------------------------------------- |
+| Stage 1 | Manual Docker build, ACR push and Helm deployment |
+| Stage 2 | Application access, Ingress, DNS and SSL          |
+| Stage 3 | GitLab CI/CD automation, scaling and monitoring   |
+
+Pehle manually end-to-end deployment successful karenge. Uske baad same commands ko GitLab pipeline mein automate karenge.
+
 # **Phase 1 – Deployment server preparation**
 
 ## **Step 19: Verify and configure CentOS tools**
@@ -47,9 +61,9 @@ Verify installed tools:
 ```
 git --version
 docker --version
-kubectl version --client
-helm version
-az version
+kubectl version --client  (kubelogin AKS Entra ID authentication, if required)
+helm version (for Deploy NexCart application)
+az version   (Azure CLI - Azure authentication and ACR access)
 ```
 
 Install required packages:
@@ -112,6 +126,12 @@ export IMAGE_TAG="v1.0.0"
 
 These variables must be configured again when opening a new shell unless they are saved in a shell configuration file.
 
+Get actual ACR login server:
+
+```bash
+export ACR_SERVER=$(az acr show --name "$ACR_NAME" --query loginServer -o tsv) && echo "$ACR_SERVER"
+```
+
 ## **Step 21: Connect CentOS to AKS**
 
 Download Kubernetes credentials:
@@ -130,6 +150,16 @@ kubectl get pods -A
 helm list -A
 ```
 
+If Entra ID authentication requires kubelogin, install it using:
+
+```bash
+sudo az aks install-cli
+kubelogin convert-kubeconfig -l azurecli
+
+Verify Helm connectivity:
+helm list -A
+```
+
 Verify AKS and ACR integration:
 
 ```
@@ -144,14 +174,18 @@ AKS uses its kubelet managed identity with appropriate ACR pull permissions to d
 
 Execute in VS Code PowerShell:
 
-```
+```bash
 cd D:\Project\nexcart_Project\nexcart
 git status
 git remote -v
 git branch
+
+# If GitLab remote is not configured:
+git remote add origin https://gitlab.com/<username>/nexcart.git
 ```
 
 After verifying that no sensitive files are included:
+Before committing, verify `.gitignore` excludes Terraform state, passwords, private keys, `.env` secrets and unnecessary build files.
 
 ```
 git add .
@@ -167,6 +201,9 @@ mkdir -p ~/projects
 cd ~/projects
 git clone https://gitlab.com/natrajwadhai13/nexcart.git
 cd nexcart
+git status
+git branch
+git log -1 --oneline
 ```
 
 For an existing repository:
@@ -182,6 +219,7 @@ find . -name Dockerfile
 find . -name Chart.yaml
 find . -name values-dev.yaml
 ```
+Private GitLab repository ke liye SSH key ya Personal Access Token use kar sakte hain. Token ko repository URL ya source code mein permanently store na karein
 
 ### **Application directory structure**
 
@@ -207,7 +245,9 @@ nexcart/
 ```
 az account show -o table
 az acr show --name nexcartdevacr --resource-group rg-nexcart-dev -o table
-az acr login --name nexcartdevacr
+az acr login --name nexcartdevacr 
+OR 
+az acr login --name "$ACR_NAME"
 ```
 
 Expected output:
@@ -220,7 +260,9 @@ Login Succeeded
 
 Execute from the NexCart repository root directory.
 
-```
+```bash
+## Frontend,api-gateway, user-service, Product Service, Order Service, Payment Service, Notification Service
+
 docker build -t "$ACR_SERVER/nexcart/frontend:$IMAGE_TAG" ./application/frontend
 docker build -t "$ACR_SERVER/nexcart/api-gateway:$IMAGE_TAG" ./application/api-gateway
 docker build -t "$ACR_SERVER/nexcart/user-service:$IMAGE_TAG" ./application/user-service
@@ -241,6 +283,9 @@ Verify Docker images:
 ```
 docker images
 ```
+Note: Java services ke Dockerfile mein multi-stage build nahi hai toh Maven package command pehle run karni pad sakti hai. Actual Dockerfile ke according build process follow karein.
+
+---
 
 ## **Step 26: Test Docker images locally (optional)**
 
@@ -298,6 +343,8 @@ Expected repositories:
 | nexcart/payment-service      | v1.0.0    |
 | nexcart/notification-service | v1.0.0    |
 
+---
+
 # **Phase 4 – Kubernetes and Helm deployment**
 
 ## **Step 28: Create Kubernetes namespace**
@@ -311,7 +358,16 @@ Verify:
 ```
 kubectl get namespaces
 ```
+Suggested namespace strategy:
 
+| Environment | Namespace       |
+| ----------- | --------------- |
+| Development | nexcart-dev     |
+| Testing     | nexcart-test    |
+| Staging     | nexcart-staging |
+| Production  | nexcart-prod    |
+
+---
 ## **Step 29: Configure ConfigMaps and Secrets**
 
 Reuse existing Helm templates for application configuration.
@@ -323,7 +379,25 @@ Reuse existing Helm templates for application configuration.
 | Service    | Internal microservice communication        |
 | Deployment | Application container management           |
 
-Do not store sensitive credentials in GitLab or plain-text Helm values files.
+- Do not store sensitive credentials in GitLab or plain-text Helm values files.
+
+- ConfigMap is used to store non-sensitive application configuration.
+
+Example:
+
+```
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nexcart-config
+data:
+  APP_ENV: "dev"
+  PRODUCT_SERVICE_URL: "http://product-service:8082"
+  ORDER_SERVICE_URL: "http://order-service:8083"
+  PAYMENT_SERVICE_URL: "http://payment-service:8084"
+  NOTIFICATION_SERVICE_URL: "http://notification-service:8085"
+```
+---
 
 ## **Step 30: Configure Helm values file**
 
@@ -393,27 +467,71 @@ cat values-dev.yaml
 
 Ingress is currently disabled because public application access has not yet been configured.
 
+---
+
+A typical Helm chart structure:
+
+```
+helm/nexcart/
+├── Chart.yaml
+├── values.yaml
+├── values-dev.yaml
+└── templates/
+    ├── frontend-deployment.yaml
+    ├── frontend-service.yaml
+    ├── product-deployment.yaml
+    ├── product-service.yaml
+    ├── order-deployment.yaml
+    ├── order-service.yaml
+    ├── payment-deployment.yaml
+    ├── payment-service.yaml
+    ├── notification-deployment.yaml
+    ├── notification-service.yaml
+    ├── configmap.yaml
+    ├── ingress.yaml
+    ├── hpa.yaml
+    └── pdb.yaml
+```
+
+---
+
 ## **Step 31: Validate Helm chart**
 
-Execute from the directory containing `Chart.yaml`.
+```bash
 
-```
+# Execute from the directory containing `Chart.yaml`.
+
 helm lint . -f values-dev.yaml
-```
 
-Render Kubernetes manifests:
+# Render Kubernetes manifests:
 
-```
 helm template nexcart . -n nexcart-dev -f values-dev.yaml
-```
 
-Dry-run deployment:
+# Dry-run deployment:
 
-```
 helm upgrade --install nexcart . -n nexcart-dev -f values-dev.yaml --dry-run
-```
 
-Avoid sharing rendered manifests if they contain Secrets.
+
+# Avoid sharing rendered manifests if they contain Secrets.
+
+============================== OR
+# Set chart path:
+
+export CHART_PATH="./helm/nexcart"
+
+# Check chart:
+
+helm lint "$CHART_PATH" -f "$CHART_PATH/values-dev.yaml"
+
+# Render Kubernetes manifests:
+
+helm template nexcart "$CHART_PATH" --namespace "$NAMESPACE" -f "$CHART_PATH/values-dev.yaml"
+
+# Perform dry run:
+
+helm upgrade --install nexcart "$CHART_PATH" --namespace "$NAMESPACE" -f "$CHART_PATH/values-dev.yaml" --dry-run
+
+```
 
 ## **Step 32: Deploy NexCart application to AKS**
 
@@ -421,6 +539,8 @@ Deploy all seven application components using a single Helm command:
 
 ```
 helm upgrade --install nexcart . -n nexcart-dev --create-namespace -f values-dev.yaml --wait --timeout 10m
+OR
+helm upgrade --install nexcart "$CHART_PATH" --namespace "$NAMESPACE" --create-namespace -f "$CHART_PATH/values-dev.yaml" --wait --timeout 10m
 ```
 
 Verify Helm deployment:
@@ -429,6 +549,11 @@ Verify Helm deployment:
 helm list -n nexcart-dev
 helm status nexcart -n nexcart-dev
 helm history nexcart -n nexcart-dev
+
+OR 
+helm list -n "$NAMESPACE"
+helm status nexcart -n "$NAMESPACE"
+
 ```
 
 Verify Kubernetes resources:
@@ -439,6 +564,14 @@ kubectl get pods -n nexcart-dev -o wide
 kubectl get deployments -n nexcart-dev
 kubectl get svc -n nexcart-dev
 kubectl get configmaps,secrets -n nexcart-dev
+
+OR 
+
+kubectl get all -n "$NAMESPACE"
+kubectl get pods -n "$NAMESPACE" -o wide
+kubectl get deployments -n "$NAMESPACE"
+kubectl get svc -n "$NAMESPACE"
+
 ```
 
 Expected application components:
