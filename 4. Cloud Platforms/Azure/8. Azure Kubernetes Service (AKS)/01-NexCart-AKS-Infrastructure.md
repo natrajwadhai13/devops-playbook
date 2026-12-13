@@ -311,6 +311,13 @@ Verify Terraform outputs:
 ```
 terraform output
 ```
+Expected output:
+
+```
+resource_group_name = "rg-nexcart-tfstate"
+storage_account_name = "stnexcarttfstate"
+storage_container_name = "tfstate"
+```
 
 Verify Terraform state:
 
@@ -334,7 +341,13 @@ az resource list -g rg-nexcart-tfstate -o table
 
 **Important:** Preserve the Bootstrap local Terraform state securely. Do not delete it or commit it to GitLab.
 
+---
+
+========================================
+
 ## **Step 9: Configure Azure Blob Data permissions**
+
+## **For Windows**
 
 Azure management permissions and Storage Data permissions are separate.
 
@@ -373,6 +386,139 @@ az storage blob list --account-name stnexcarttfstate --container-name tfstate --
 ```
 
 For a fresh backend, the output may be empty. Terraform creates the state blob when it needs to write remote state.
+
+---
+OR
+
+## **For Centos Linux**
+
+
+# **Azure Service Principal Authentication & Terraform Backend RBAC Configuration**
+
+## **1. Overview**
+
+Configure Azure RBAC permissions for a Service Principal to access the Azure Storage Account used as a Terraform remote backend.
+
+| Resource          | Configuration                 |
+| ----------------- | ----------------------------- |
+| Authentication    | Service Principal             |
+| Resource Group    | `rg-nexcart-tfstate`          |
+| Storage Account   | `stnexcarttfstate`            |
+| Storage Container | `tfstate`                     |
+| RBAC Role         | Storage Blob Data Contributor |
+
+## **2. Verify Azure Authentication**
+
+```
+az account show --query user -o json
+```
+
+Expected output:
+
+```
+{
+  "name": "<CLIENT_ID>",
+  "type": "servicePrincipal"
+}
+```
+
+## **3. Get Service Principal Details**
+
+Get Client ID:
+
+```
+clientId=$(az account show --query user.name -o tsv)
+```
+
+Get Service Principal Object ID:
+
+```
+spObjectId=$(az ad sp show --id "$clientId" --query id -o tsv)
+```
+
+## **4. Get Storage Account Resource ID**
+
+```
+storageId=$(az storage account show --name stnexcarttfstate --resource-group rg-nexcart-tfstate --query id -o tsv)
+```
+
+## **5. Verify Variables**
+
+```
+echo "$clientId"
+echo "$spObjectId"
+echo "$storageId"
+```
+
+## **6. Assign Storage Blob Data Contributor Role**
+
+Grant the Service Principal permission to read, write and delete Terraform state blobs.
+
+```
+az role assignment create --assignee-object-id "$spObjectId" --assignee-principal-type ServicePrincipal --role "Storage Blob Data Contributor" --scope "$storageId"
+```
+
+## **7. Verify RBAC Role Assignment**
+
+```
+az role assignment list --scope "$storageId" --query "[?principalId=='$spObjectId'].{Role:roleDefinitionName,Principal:principalId}" -o table
+```
+
+Expected output:
+
+```
+Role                           Principal
+-----------------------------  ---------------------------
+Storage Blob Data Contributor  <SERVICE_PRINCIPAL_OBJECT_ID>
+```
+
+## **8. Verify Storage Container Access**
+
+```
+az storage container list --account-name stnexcarttfstate --auth-mode login -o table
+```
+
+Expected output:
+
+```
+Name      Lease Status    Last Modified
+--------  --------------  -------------------------
+tfstate                   <TIMESTAMP>
+```
+
+## **9. Troubleshooting**
+
+**Error:**
+
+```
+ERROR: /me request is only valid with delegated authentication flow.
+```
+
+**Root Cause:** The following command supports user authentication, not Service Principal authentication.
+
+```
+az ad signed-in-user show --query id -o tsv
+```
+
+**Resolution:** Retrieve the Service Principal Object ID using:
+
+```
+clientId=$(az account show --query user.name -o tsv)
+spObjectId=$(az ad sp show --id "$clientId" --query id -o tsv)
+```
+
+## **10. Final Status**
+
+- Service Principal authentication verified.
+- Service Principal Object ID retrieved.
+- Storage Blob Data Contributor role assigned.
+- Azure RBAC permissions verified.
+- Terraform backend storage container access verified.
+
+
+
+
+======================================
 
 # **Phase 3 – Terraform Azure infrastructure deployment**
 
@@ -2188,3 +2334,30 @@ Abhi `terraform apply` execute karna zaruri nahi hai. Pehle authentication aur p
 **Abhi&#x20;**`az acr login`**&#x20;execute mat karein**, kyunki ACR humne kal delete kar diya tha. Terraform se infrastructure dobara create hone ke baad hi ACR login karenge.
 
 ======================================
+---
+
+### **Q. How to fix the AKS API Server DNS resolution error after recreating an AKS cluster?**
+
+**Root Cause:** The existing kubeconfig contains the old AKS API Server endpoint after the cluster is destroyed and recreated.
+
+**Error:**
+
+```
+Unable to connect to the server: dial tcp: lookup <AKS-FQDN>: no such host
+```
+
+**Solution:** Refresh AKS credentials and overwrite the existing kubeconfig entry.
+
+```
+az aks get-credentials --resource-group rg-nexcart-dev --name nexcart-dev-aks --overwrite-existing
+```
+
+**Verification:**
+
+```
+kubectl config current-context
+kubectl get nodes -o wide
+kubectl get pods -A
+```
+
+**Result:** AKS connectivity restored successfully.

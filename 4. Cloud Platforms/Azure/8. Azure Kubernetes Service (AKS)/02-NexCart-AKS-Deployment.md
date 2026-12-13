@@ -503,6 +503,14 @@ helm/nexcart/
 
 helm lint . -f values-dev.yaml
 
+# if Error Remove backup files from Helm templates
+
+rm -f templates/*.yaml_bkp
+
+OR 
+
+find . -type f -name "*.yaml_bkp" -delete
+
 # Render Kubernetes manifests:
 
 helm template nexcart . -n nexcart-dev -f values-dev.yaml
