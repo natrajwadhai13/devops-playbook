@@ -294,6 +294,3 @@ Recommended naming inputs: `PROJECT_NAME`, `ENVIRONMENT`, `LOCATION`, `IMAGE_TAG
 - [Azure AKS documentation](https://learn.microsoft.com/azure/aks/)
 - [GitLab CI/CD documentation](https://docs.gitlab.com/ci/)
 - [Gateway API documentation](https://gateway-api.sigs.k8s.io/)
-
-*Review scope: selected repository configurations and recorded practice milestones. Diagrams are logical architecture illustrations; no live deployment was executed for this document.*
-
