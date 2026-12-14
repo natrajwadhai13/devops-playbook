@@ -1,5 +1,5 @@
 ---
-title: "01-Project-Overview"
+title: "• Project-Overview"
 parent: "01. Project Overview & Architecture"
 grand_parent: "NexCart DevSecOps Project"
 grand_grand_parent: "• Devops Project"

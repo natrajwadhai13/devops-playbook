@@ -1,6 +1,9 @@
 ---
-layout: default
-title: Important Commands
+title: "• VM-and-Kubernetes-Setup"
+parent: "11. Operations"
+grand_parent: "NexCart DevSecOps Project"
+grand_grand_parent: "• Devops Project"
+grand_grand_grand_parent: "1. DevOps"
 nav_order: 1
 ---
 

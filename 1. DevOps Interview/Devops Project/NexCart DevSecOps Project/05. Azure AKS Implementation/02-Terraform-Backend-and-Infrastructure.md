@@ -1,6 +1,9 @@
 ---
-layout: default
-title: Terraform Backend and Infrastructure
+title: "• Terraform-Backend-and-Infrastructure"
+parent: "05. Azure AKS Implementation"
+grand_parent: "NexCart DevSecOps Project"
+grand_grand_parent: "• Devops Project"
+grand_grand_grand_parent: "1. DevOps"
 nav_order: 2
 ---
 

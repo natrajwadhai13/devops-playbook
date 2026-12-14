@@ -1,9 +1,11 @@
 ---
-layout: default
-title: CI/CD Security
+title: "• VM-and-Kubernetes-Setup"
+parent: "09. Implementation"
+grand_parent: "NexCart DevSecOps Project"
+grand_grand_parent: "• Devops Project"
+grand_grand_grand_parent: "1. DevOps"
 nav_order: 1
 ---
-
 # CI/CD Security
 
 **Status:** Existing repository configuration; proposed hardening and live validation pending.

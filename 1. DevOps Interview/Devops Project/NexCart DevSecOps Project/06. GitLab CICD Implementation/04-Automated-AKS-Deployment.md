@@ -1,6 +1,9 @@
 ---
-layout: default
-title: Automated AKS Deployment
+title: "• Automated-AKS-Deployment"
+parent: "06. GitLab CICD"
+grand_parent: "NexCart DevSecOps Project"
+grand_grand_parent: "• Devops Project"
+grand_grand_grand_parent: "1. DevOps"
 nav_order: 4
 ---
 

@@ -1,6 +1,9 @@
 ---
-layout: default
-title: GitLab Runner Setup
+title: "• GitLab-Runner-Setup"
+parent: "06. GitLab CICD"
+grand_parent: "NexCart DevSecOps Project"
+grand_grand_parent: "• Devops Project"
+grand_grand_grand_parent: "1. DevOps"
 nav_order: 1
 ---
 

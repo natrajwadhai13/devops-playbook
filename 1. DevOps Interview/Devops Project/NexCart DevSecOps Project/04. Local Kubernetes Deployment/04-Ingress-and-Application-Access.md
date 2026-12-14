@@ -1,10 +1,10 @@
 ---
-title: "04-Ingress-and-Application-Access"
+title: "• Ingress-and-Application-Access"
 parent: "04. Local Kubernetes Deployment"
 grand_parent: "NexCart DevSecOps Project"
 grand_grand_parent: "• Devops Project"
 grand_grand_grand_parent: "1. DevOps"
-nav_order: 1
+nav_order: 4
 ---
 
 # NexCart – Ingress and Application Access

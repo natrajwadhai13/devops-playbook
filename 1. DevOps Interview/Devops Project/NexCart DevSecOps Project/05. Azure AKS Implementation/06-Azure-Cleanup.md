@@ -1,9 +1,11 @@
 ---
-layout: default
-title: Azure Cleanup
+title: "• Azure-Cleanup"
+parent: "05. Azure AKS Implementation"
+grand_parent: "NexCart DevSecOps Project"
+grand_grand_parent: "• Devops Project"
+grand_grand_grand_parent: "1. DevOps"
 nav_order: 6
 ---
-
 # NexCart – Azure Cleanup
 
 ## Objective

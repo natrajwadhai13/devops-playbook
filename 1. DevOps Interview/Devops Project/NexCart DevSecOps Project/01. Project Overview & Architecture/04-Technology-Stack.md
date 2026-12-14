@@ -1,5 +1,5 @@
 ---
-title: "04-Technology-Stack"
+title: "• Technology-Stack"
 parent: "01. Project Overview & Architecture"
 grand_parent: "NexCart DevSecOps Project"
 grand_grand_parent: "• Devops Project"

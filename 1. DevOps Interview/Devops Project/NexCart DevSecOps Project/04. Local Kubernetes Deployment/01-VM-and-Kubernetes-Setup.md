@@ -1,5 +1,5 @@
 ---
-title: "01-VM-and-Kubernetes-Setup"
+title: "• VM-and-Kubernetes-Setup"
 parent: "04. Local Kubernetes Deployment"
 grand_parent: "NexCart DevSecOps Project"
 grand_grand_parent: "• Devops Project"

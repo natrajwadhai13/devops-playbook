@@ -1,6 +1,9 @@
 ---
-layout: default
-title: Manual AKS Deployment
+title: "• Manual-AKS-Deployment"
+parent: "05. Azure AKS Implementation"
+grand_parent: "NexCart DevSecOps Project"
+grand_grand_parent: "• Devops Project"
+grand_grand_grand_parent: "1. DevOps"
 nav_order: 4
 ---
 

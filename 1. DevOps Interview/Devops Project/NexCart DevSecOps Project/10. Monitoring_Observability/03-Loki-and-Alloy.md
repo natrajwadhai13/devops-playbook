@@ -1,6 +1,9 @@
 ---
-layout: default
-title: Loki and Alloy
+title: "• Loki-and-Alloy"
+parent: "10. Observability"
+grand_parent: "NexCart DevSecOps Project"
+grand_grand_parent: "• Devops Project"
+grand_grand_grand_parent: "1. DevOps"
 nav_order: 3
 ---
 

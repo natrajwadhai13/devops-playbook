@@ -1,9 +1,11 @@
 ---
-layout: default
-title: AWS Cleanup
+title: "• AWS-Cleanup"
+parent: "07. AWS Implement"
+grand_parent: "NexCart DevSecOps Project"
+grand_grand_parent: "• Devops Project"
+grand_grand_grand_parent: "1. DevOps"
 nav_order: 4
 ---
-
 # AWS Cleanup
 
 **Status: Proposed implementation — pending live validation.**

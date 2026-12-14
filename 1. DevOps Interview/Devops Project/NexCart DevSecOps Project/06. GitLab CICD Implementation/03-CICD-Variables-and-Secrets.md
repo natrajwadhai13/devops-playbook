@@ -1,6 +1,9 @@
 ---
-layout: default
-title: CI/CD Variables and Secrets
+title: "• CICD-Variables-and-Secrets"
+parent: "06. GitLab CICD"
+grand_parent: "NexCart DevSecOps Project"
+grand_grand_parent: "• Devops Project"
+grand_grand_grand_parent: "1. DevOps"
 nav_order: 3
 ---
 

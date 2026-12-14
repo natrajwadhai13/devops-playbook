@@ -1,5 +1,5 @@
 ---
-title: "03-Local-Deployment"
+title: "• Local-Deployment"
 parent: "02. Local Application Deployment"
 grand_parent: "NexCart DevSecOps Project"
 grand_grand_parent: "• Devops Project"

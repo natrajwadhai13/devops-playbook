@@ -1,9 +1,11 @@
 ---
-layout: default
-title: Secrets Management
+title: "• VM-and-Kubernetes-Setup"
+parent: "09. Implementation"
+grand_parent: "NexCart DevSecOps Project"
+grand_grand_parent: "• Devops Project"
+grand_grand_grand_parent: "1. DevOps"
 nav_order: 4
 ---
-
 # Secrets Management
 
 **Status:** Existing repository configuration; proposed hardening and live validation pending.

@@ -1,10 +1,10 @@
 ---
-title: "02-Manual-Kubernetes-Deployment"
+title: "• Manual-Kubernetes-Deployment"
 parent: "04. Local Kubernetes Deployment"
 grand_parent: "NexCart DevSecOps Project"
 grand_grand_parent: "• Devops Project"
 grand_grand_grand_parent: "1. DevOps"
-nav_order: 1
+nav_order: 2
 ---
 
 # NexCart – Manual Kubernetes Deployment

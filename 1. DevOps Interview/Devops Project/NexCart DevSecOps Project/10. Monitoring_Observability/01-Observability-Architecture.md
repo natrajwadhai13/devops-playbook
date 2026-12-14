@@ -1,6 +1,9 @@
 ---
-layout: default
-title: Observability Architecture
+title: "• Observability-Architecture"
+parent: "10. Observability"
+grand_parent: "NexCart DevSecOps Project"
+grand_grand_parent: "• Devops Project"
+grand_grand_grand_parent: "1. DevOps"
 nav_order: 1
 ---
 
